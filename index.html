@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda de Contatos</title>
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+    body {
+        background: #f4f6f9;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .container-box {
+        max-width: 900px;
+        margin: 40px auto;
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+
+    .btn-primary {
+        background: #4a69bd;
+        border: none;
+    }
+
+    .btn-warning {
+        background: #f6b93b;
+        border: none;
+    }
+
+    .btn-danger {
+        background: #e55039;
+        border: none;
+    }
+
+    table {
+        margin-top: 20px;
+    }
+
+    .form-control {
+        border-radius: 8px;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="container-box">
+
+        <div class="header">
+            <h2>📒 Agenda de Contatos</h2>
+            <button class="btn btn-primary" onclick="abrirFormulario()">+ Adicionar</button>
+        </div>
+
+        <!-- Formulário -->
+        <div id="formulario" style="display:none;">
+            <hr>
+            <input type="hidden" id="index">
+
+            <div class="mb-2">
+                <label>Nome</label>
+                <input type="text" id="nome" class="form-control">
+            </div>
+
+            <div class="mb-2">
+                <label>Endereço</label>
+                <input type="text" id="endereco" class="form-control">
+            </div>
+
+            <div class="mb-2">
+                <label>WhatsApp</label>
+                <input type="text" id="whatsapp" class="form-control">
+            </div>
+
+            <button class="btn btn-success" onclick="salvar()">Salvar</button>
+            <button class="btn btn-secondary" onclick="fecharFormulario()">Cancelar</button>
+        </div>
+
+        <!-- Tabela -->
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Nome</th>
+                    <th>Endereço</th>
+                    <th>WhatsApp</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaContatos"></tbody>
+        </table>
+
+    </div>
+</div>
+
+<script>
+
+let contatos = JSON.parse(localStorage.getItem("contatos")) || [];
+
+function salvarLocalStorage() {
+    localStorage.setItem("contatos", JSON.stringify(contatos));
+}
+
+function abrirFormulario() {
+    document.getElementById("formulario").style.display = "block";
+    limparCampos();
+}
+
+function fecharFormulario() {
+    document.getElementById("formulario").style.display = "none";
+}
+
+function limparCampos() {
+    document.getElementById("index").value = "";
+    document.getElementById("nome").value = "";
+    document.getElementById("endereco").value = "";
+    document.getElementById("whatsapp").value = "";
+}
+
+function salvar() {
+    let nome = document.getElementById("nome").value;
+    let endereco = document.getElementById("endereco").value;
+    let whatsapp = document.getElementById("whatsapp").value;
+    let index = document.getElementById("index").value;
+
+    if(nome === "" || endereco === "" || whatsapp === ""){
+        alert("Preencha todos os campos!");
+        return;
+    }
+
+    let contato = { nome, endereco, whatsapp };
+
+    if(index === ""){
+        contatos.push(contato);
+    } else {
+        contatos[index] = contato;
+    }
+
+    salvarLocalStorage();
+    atualizarTabela();
+    fecharFormulario();
+}
+
+function atualizarTabela() {
+    let tabela = document.getElementById("tabelaContatos");
+    tabela.innerHTML = "";
+
+    contatos.forEach((contato, index) => {
+        tabela.innerHTML += `
+            <tr>
+                <td>${contato.nome}</td>
+                <td>${contato.endereco}</td>
+                <td>${contato.whatsapp}</td>
+                <td>
+                    <button class="btn btn-warning btn-sm" onclick="editar(${index})">Editar</button>
+                    <button class="btn btn-danger btn-sm" onclick="excluir(${index})">Excluir</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function editar(index) {
+    abrirFormulario();
+    document.getElementById("index").value = index;
+    document.getElementById("nome").value = contatos[index].nome;
+    document.getElementById("endereco").value = contatos[index].endereco;
+    document.getElementById("whatsapp").value = contatos[index].whatsapp;
+}
+
+function excluir(index) {
+    if(confirm("Deseja excluir este contato?")){
+        contatos.splice(index, 1);
+        salvarLocalStorage();
+        atualizarTabela();
+    }
+}
+
+atualizarTabela();
+
+</script>
+
+</body>
+</html>
